@@ -1,0 +1,6 @@
+# Static Code Analyzer — Python dependencies
+# PLY: Lex (lexical analysis) and Yacc (syntax analysis)
+ply>=3.11
+
+# Optional web UI (STEP 7)
+flask>=3.0

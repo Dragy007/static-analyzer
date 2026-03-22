@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Static Analyzer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0f1419;
+      --surface: #1a2332;
+      --border: #2d3a4d;
+      --text: #e6edf3;
+      --muted: #8b9cb3;
+      --accent: #3ecfb0;
+      --warn: #e3b341;
+      --err: #f07178;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "DM Sans", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      background-image:
+        radial-gradient(ellipse 120% 80% at 100% 0%, rgba(62, 207, 176, 0.08), transparent 50%),
+        radial-gradient(ellipse 80% 60% at 0% 100%, rgba(240, 113, 120, 0.06), transparent 45%);
+    }
+    .wrap {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+    header {
+      margin-bottom: 2rem;
+    }
+    header h1 {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.35rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+    form { display: flex; flex-direction: column; gap: 1rem; }
+    label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 1rem 1.1rem;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      resize: vertical;
+    }
+    textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(62, 207, 176, 0.15);
+    }
+    button {
+      align-self: flex-start;
+      padding: 0.65rem 1.35rem;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--bg);
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: filter 0.15s ease, transform 0.1s ease;
+    }
+    button:hover { filter: brightness(1.08); }
+    button:active { transform: translateY(1px); }
+    .panel {
+      margin-top: 2rem;
+      padding: 1.25rem 1.35rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+    .panel h2 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 0.75rem;
+    }
+    .badge {
+      display: inline-block;
+      margin-left: 0.5rem;
+      padding: 0.15rem 0.5rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 999px;
+      background: rgba(62, 207, 176, 0.15);
+      color: var(--accent);
+    }
+    .badge.warn { background: rgba(227, 179, 65, 0.15); color: var(--warn); }
+    .badge.err { background: rgba(240, 113, 120, 0.15); color: var(--err); }
+    pre.report {
+      margin: 0;
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 0.8rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--muted);
+    }
+    .empty { color: var(--accent); }
+    footer {
+      margin-top: 2.5rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Static code analyzer</h1>
+      <p>Simplified C-like language — lex, parse, semantic & static checks.</p>
+    </header>
+
+    <form method="post" action="{{ url_for('index') }}">
+      <div>
+        <label for="source">Source</label>
+        <textarea id="source" name="source" placeholder="int x;&#10;x = 1;">{{ source or "" }}</textarea>
+      </div>
+      <button type="submit">Analyze</button>
+    </form>
+
+    {% if analyzed %}
+    <section class="panel" aria-live="polite">
+      <h2>Results
+        {% if issue_count == 0 %}
+          <span class="badge">Clean</span>
+        {% else %}
+          <span class="badge err">{{ issue_count }} issue{{ "s" if issue_count != 1 else "" }}</span>
+        {% endif %}
+      </h2>
+      {% if issue_count == 0 %}
+        <p class="empty">No issues found.</p>
+      {% else %}
+        <pre class="report">{{ report_text }}</pre>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    <footer>
+      Run locally: <code style="color: var(--accent);">python webapp.py</code>
+    </footer>
+  </div>
+</body>
+</html>
